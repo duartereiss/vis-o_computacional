@@ -1,0 +1,10 @@
+# Instalar o PyTorch PRIMEIRO, à parte, conforme a máquina:
+#   GPU NVIDIA: pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+#   Mac / CPU:  pip install torch torchvision
+ultralytics==8.4.164
+fiftyone==1.22.0
+graphql-core<3.3      # 3.3 parte o fiftyone (strawberry-graphql)
+kagglehub==1.0.2
+pandas==3.0.6
+PyYAML==6.0.3
+ipykernel

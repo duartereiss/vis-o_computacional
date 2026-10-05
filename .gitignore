@@ -1,0 +1,15 @@
+# Dados (pesados; transferidos à parte ou gerados com download_openimages.py / teste.py)
+data/
+
+# Resultados de treino e pesos do YOLO
+runs/
+*.pt
+
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Sistema / editor
+.DS_Store
+.vscode/
