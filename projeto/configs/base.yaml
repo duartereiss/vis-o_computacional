@@ -1,0 +1,22 @@
+# Configuração comum a TODAS as experiências (E1–E5): mesmo modelo, mesmos hiperparâmetros.
+# Cada experiência só muda os dados de treino (e as augmentations na E4 / FDA na E5).
+
+seed: 42
+
+data:
+  processed_dir: data/processed   # imagens redimensionadas + máscaras binárias (road=1, resto=0, ignore=255)
+  height: 512                     # todas as imagens são redimensionadas para esta altura (largura proporcional)
+  crop: 512                       # treino com recortes aleatórios 512x512 (cabe nos 8 GB da RTX 2060 Super)
+
+model:
+  arch: segformer                 # segformer (SegFormer-B0) ou deeplabv3plus
+  encoder: mit_b0                 # mit_b0 para SegFormer; resnet50 para DeepLabV3+
+  encoder_weights: imagenet
+
+train:                            # valores provisórios: confirmados na Fase 2 antes das experiências
+  batch_size: 8
+  epochs: 40
+  lr: 0.00006                     # AdamW, 6e-5 (valor habitual para SegFormer)
+  weight_decay: 0.01
+  amp: true                       # mixed precision (mais rápido e menos memória na GPU NVIDIA)
+  num_workers: 4

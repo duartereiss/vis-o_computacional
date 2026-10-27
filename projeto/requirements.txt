@@ -1,8 +1,21 @@
 # Instalar o PyTorch PRIMEIRO, à parte, conforme a máquina:
-#   GPU NVIDIA: pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
-#   Mac / CPU:  pip install torch torchvision
-ultralytics==8.4.164
-kagglehub==1.0.2
-pandas==3.0.6
-PyYAML==6.0.3
+#   PC com GPU NVIDIA (RTX 2060 Super): pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+#   Mac / CPU:                          pip install torch torchvision
+
+# Modelos de segmentação (SegFormer-B0 e DeepLabV3+ com encoders pré-treinados no ImageNet)
+segmentation-models-pytorch==0.6.0
+timm==1.0.30
+
+# Augmentations (inclui chuva/nevoeiro/neve/escuridão artificiais para a E4)
+albumentations==2.0.8
+
+# Imagens, dados e gráficos
+opencv-python-headless
+numpy
+pandas
+matplotlib
+PyYAML
+tqdm
+
+# Notebooks
 ipykernel

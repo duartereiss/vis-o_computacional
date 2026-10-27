@@ -1,9 +1,10 @@
-# Dados (pesados; transferidos à parte ou gerados com download_openimages.py / teste.py)
+# Dados (pesados; descarregados/gerados pelos scripts de cada fase)
 data/
 
-# Resultados de treino e pesos do YOLO
-runs/
+# Checkpoints e pesos dos modelos (os CSV de resultados e as figuras ficam no Git)
+checkpoints/
 *.pt
+*.pth
 
 # Python
 __pycache__/
