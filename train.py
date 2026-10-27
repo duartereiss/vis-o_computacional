@@ -1,4 +1,4 @@
-"""Treina um detetor YOLO de ingredientes com o dataset exportado por download_openimages.py."""
+"""Treina um detetor YOLO com um dataset em formato YOLO (dataset.yaml + images/ + labels/)."""
 import argparse
 from pathlib import Path
 
@@ -7,7 +7,6 @@ import yaml
 from ultralytics import YOLO
 
 ROOT = Path(__file__).resolve().parent
-DATASET_DIR = ROOT / "data" / "ingredientes-yolo"
 
 
 def pick_device() -> str:
@@ -18,17 +17,19 @@ def pick_device() -> str:
     return "cpu"
 
 
-def local_dataset_yaml() -> Path:
-    """Reescreve o dataset.yaml com o caminho desta máquina (o original tem o caminho absoluto do Mac)."""
-    cfg = yaml.safe_load((DATASET_DIR / "dataset.yaml").read_text())
-    cfg["path"] = str(DATASET_DIR)
-    out = DATASET_DIR / "dataset_local.yaml"
+def local_dataset_yaml(data_yaml: Path) -> Path:
+    """Reescreve o dataset.yaml com o caminho desta máquina (pode ter um caminho absoluto de outro PC)."""
+    dataset_dir = data_yaml.resolve().parent
+    cfg = yaml.safe_load(data_yaml.read_text())
+    cfg["path"] = str(dataset_dir)
+    out = dataset_dir / "dataset_local.yaml"
     out.write_text(yaml.safe_dump(cfg, allow_unicode=True, sort_keys=False))
     return out
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
+    parser.add_argument("--data", type=Path, required=True, help="caminho para o dataset.yaml (formato YOLO)")
     parser.add_argument("--model", default="yolo26s.pt", help="pesos pré-treinados no COCO (yolo26n.pt é mais rápido)")
     parser.add_argument("--epochs", type=int, default=50)
     parser.add_argument("--imgsz", type=int, default=640)
@@ -44,7 +45,7 @@ def main() -> None:
     # No fim, o train() valida com os melhores pesos (best.pt) e guarda métricas por classe,
     # curvas e matriz de confusão em runs/<name>/.
     metrics = model.train(
-        data=str(local_dataset_yaml()),
+        data=str(local_dataset_yaml(args.data)),
         epochs=args.epochs,
         imgsz=args.imgsz,
         batch=args.batch,
