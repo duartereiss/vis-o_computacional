@@ -1,22 +1,40 @@
-# Configuração comum a TODAS as experiências (E1–E5): mesmo modelo, mesmos hiperparâmetros.
-# Cada experiência só muda os dados de treino (e as augmentations na E4 / FDA na E5).
+# Configuração comum a TODAS as experiências (R, S1–S4, M1–M4): mesmo modelo, mesmos hiperparâmetros.
+# Cada experiência só muda os dados de treino (e as augmentations na M3 / FDA na S4 e M4).
 
 seed: 42
 
 data:
-  processed_dir: data/processed   # imagens redimensionadas + máscaras binárias (road=1, resto=0, ignore=255)
+  processed_dir: data/processed   # imagens redimensionadas + máscaras com 12 classes (ignore=255)
+  num_classes: 12                 # ver CATEGORIES em src/prepare_data.py
   height: 512                     # todas as imagens são redimensionadas para esta altura (largura proporcional)
   crop: 512                       # treino com recortes aleatórios 512x512 (cabe nos 8 GB da RTX 2060 Super)
+  scale: [0.5, 1.5]               # augmentation: escala aleatória antes do recorte
 
 model:
   arch: segformer                 # segformer (SegFormer-B0) ou deeplabv3plus
   encoder: mit_b0                 # mit_b0 para SegFormer; resnet50 para DeepLabV3+
   encoder_weights: imagenet
 
-train:                            # valores provisórios: confirmados na Fase 2 antes das experiências
+train:
+  # Nº fixo de ITERAÇÕES (não épocas): todas as experiências fazem a mesma quantidade de treino,
+  # mesmo com conjuntos de tamanhos diferentes. Valor fixado depois do teste de velocidade.
+  iterations: 20000
   batch_size: 8
-  epochs: 40
-  lr: 0.00006                     # AdamW, 6e-5 (valor habitual para SegFormer)
+  lr: 0.00006                     # AdamW: 6e-5 no encoder (valor habitual para SegFormer) ...
+  lr_head_mult: 10                # ... e 10x no descodificador (que começa do zero)
   weight_decay: 0.01
+  warmup: 500                     # iterações com lr a subir linearmente; depois desce até 0 (poly)
+  class_weights: true             # loss com pesos por classe (classes raras pesam mais), calculados
+                                  # nos dados de treino de cada experiência (mesma fórmula em todas)
   amp: true                       # mixed precision (mais rápido e menos memória na GPU NVIDIA)
-  num_workers: 4
+  num_workers: 8                  # processos a ler e preparar imagens em paralelo (CPU com 16 núcleos)
+  log_every: 50                   # iterações entre linhas do log
+  save_every: 2000                # iterações entre checkpoints (permite retomar um treino interrompido)
+
+# M3: mau tempo artificial aplicado às imagens do Cityscapes (sem nevoeiro: não é essencial)
+weather_aug:
+  p: 0.5                          # probabilidade de uma imagem receber chuva, neve OU escuridão
+
+# S4 e M4: FDA (Fourier Domain Adaptation) nas imagens do GTA5, com o "estilo" do Cityscapes
+fda:
+  beta: 0.01                      # tamanho da janela de baixas frequências trocada (valor do artigo)
