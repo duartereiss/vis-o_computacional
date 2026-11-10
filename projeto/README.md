@@ -88,5 +88,5 @@ bordas, classes ambíguas como *parking*); a mesma regra em todos os datasets.
 | 0 – Ambiente | `python src/check_env.py` | ✅ |
 | 1 – Datasets | `python src/fase1.py` (= `download_data.py` → `prepare_data.py` → `show_samples.py`) | ✅ |
 | 2 – Experiências | `python src/fase2.py` (= `train.py --exp R, S1–S4, M1–M4` → `evaluate.py`; ~14 h na RTX 2060 SUPER) | ✅ |
-| 3 – Análise | *a definir* | ⏳ |
+| 3 – Análise | `python src/fase3.py` (tabelas em `results/analise/`, figuras em `report/figures/`) | ⏳ a validar |
 | 4 – Relatório | *a definir* | ⏳ |

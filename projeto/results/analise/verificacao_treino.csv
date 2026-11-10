@@ -1,0 +1,5 @@
+﻿exp,split,imagens,mIoU,IoU estrada,IoU passeio,% estrada prevista como passeio
+R,cityscapes_train,200,78.83,96.76,80.99,1.9
+S1,gta5_train,200,75.98,97.27,75.72,1.6
+S2,viper_clear_train,200,79.89,96.59,91.44,1.5
+S3,viper_adverse_train,200,76.36,95.77,86.06,2.0

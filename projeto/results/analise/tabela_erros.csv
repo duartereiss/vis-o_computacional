@@ -1,0 +1,163 @@
+﻿exp,teste,verdade,previsto,% de todos os pixeis,% da classe verdadeira
+R,Cityscapes,estrada,passeio,0.85,2.3
+R,Cityscapes,edifício,sinalização,0.78,3.5
+R,Cityscapes,edifício,vegetação,0.58,2.7
+R,ACDC total,céu,edifício,3.05,10.6
+R,ACDC total,passeio,estrada,2.92,49.1
+R,ACDC total,vegetação,edifício,2.85,12.6
+R,nevoeiro,vegetação,edifício,2.75,11.8
+R,nevoeiro,céu,edifício,1.06,3.2
+R,nevoeiro,passeio,estrada,0.83,17.7
+R,noite,céu,edifício,9.47,51.9
+R,noite,passeio,estrada,6.39,74.4
+R,noite,vegetação,edifício,4.23,22.5
+R,chuva,passeio,estrada,1.56,30.9
+R,chuva,estrada,passeio,1.05,7.4
+R,chuva,estrada,muro/vedação,0.8,5.6
+R,neve,vegetação,edifício,3.65,15.1
+R,neve,passeio,estrada,2.78,51.9
+R,neve,céu,edifício,1.28,4.3
+S1,Cityscapes,estrada,edifício,4.06,10.8
+S1,Cityscapes,estrada,carro,3.95,10.5
+S1,Cityscapes,passeio,estrada,2.02,37.3
+S1,ACDC total,passeio,estrada,3.56,60.0
+S1,ACDC total,vegetação,céu,3.1,13.8
+S1,ACDC total,vegetação,terreno,2.6,11.5
+S1,nevoeiro,estrada,passeio,5.14,33.0
+S1,nevoeiro,vegetação,terreno,4.57,19.5
+S1,nevoeiro,vegetação,céu,3.83,16.4
+S1,noite,vegetação,estrada,6.91,36.7
+S1,noite,céu,vegetação,6.7,36.7
+S1,noite,passeio,estrada,6.64,77.3
+S1,chuva,estrada,passeio,2.7,18.9
+S1,chuva,vegetação,terreno,2.37,9.9
+S1,chuva,passeio,estrada,2.25,44.6
+S1,neve,vegetação,céu,6.29,26.0
+S1,neve,passeio,estrada,4.08,76.2
+S1,neve,vegetação,edifício,2.53,10.5
+S2,Cityscapes,estrada,passeio,27.77,73.7
+S2,Cityscapes,estrada,edifício,2.38,6.3
+S2,Cityscapes,estrada,terreno,1.1,2.9
+S2,ACDC total,estrada,passeio,7.19,40.5
+S2,ACDC total,vegetação,edifício,3.55,15.8
+S2,ACDC total,céu,edifício,2.77,9.6
+S2,nevoeiro,estrada,passeio,8.31,53.4
+S2,nevoeiro,vegetação,céu,2.96,12.7
+S2,nevoeiro,vegetação,edifício,2.7,11.5
+S2,noite,céu,edifício,10.71,58.7
+S2,noite,estrada,passeio,10.07,38.1
+S2,noite,vegetação,edifício,6.47,34.4
+S2,chuva,estrada,passeio,6.69,46.8
+S2,chuva,vegetação,céu,1.36,5.7
+S2,chuva,muro/vedação,edifício,1.02,48.1
+S2,neve,vegetação,céu,4.32,17.9
+S2,neve,vegetação,edifício,4.05,16.7
+S2,neve,estrada,passeio,3.6,24.7
+S3,Cityscapes,estrada,passeio,28.87,76.7
+S3,Cityscapes,estrada,edifício,2.14,5.7
+S3,Cityscapes,estrada,carro,1.33,3.5
+S3,ACDC total,estrada,passeio,8.64,48.6
+S3,ACDC total,vegetação,céu,3.44,15.3
+S3,ACDC total,vegetação,edifício,2.7,12.0
+S3,nevoeiro,estrada,passeio,6.09,39.1
+S3,nevoeiro,vegetação,céu,3.7,15.8
+S3,nevoeiro,estrada,edifício,3.66,23.5
+S3,noite,estrada,passeio,16.74,63.4
+S3,noite,céu,edifício,6.56,36.0
+S3,noite,céu,vegetação,6.32,34.6
+S3,chuva,estrada,passeio,8.52,59.6
+S3,chuva,vegetação,céu,1.68,7.1
+S3,chuva,vegetação,terreno,1.48,6.2
+S3,neve,vegetação,céu,5.89,24.4
+S3,neve,vegetação,edifício,4.04,16.7
+S3,neve,passeio,estrada,3.11,58.1
+S4,Cityscapes,estrada,passeio,4.41,11.7
+S4,Cityscapes,estrada,carro,2.28,6.1
+S4,Cityscapes,passeio,estrada,1.01,18.7
+S4,ACDC total,estrada,passeio,4.83,27.1
+S4,ACDC total,vegetação,terreno,4.13,18.3
+S4,ACDC total,passeio,estrada,2.59,43.7
+S4,nevoeiro,estrada,passeio,5.82,37.4
+S4,nevoeiro,vegetação,terreno,4.23,18.1
+S4,nevoeiro,vegetação,céu,3.18,13.6
+S4,noite,céu,edifício,8.02,44.0
+S4,noite,estrada,passeio,7.98,30.2
+S4,noite,vegetação,terreno,7.06,37.5
+S4,chuva,vegetação,terreno,3.89,16.3
+S4,chuva,estrada,passeio,3.46,24.2
+S4,chuva,passeio,estrada,1.59,31.6
+S4,neve,vegetação,céu,5.42,22.4
+S4,neve,passeio,estrada,3.12,58.2
+S4,neve,vegetação,edifício,2.65,11.0
+M1,Cityscapes,estrada,passeio,1.15,3.1
+M1,Cityscapes,edifício,sinalização,0.72,3.3
+M1,Cityscapes,edifício,vegetação,0.68,3.1
+M1,ACDC total,passeio,estrada,2.76,46.6
+M1,ACDC total,vegetação,céu,1.77,7.9
+M1,ACDC total,estrada,passeio,1.55,8.7
+M1,nevoeiro,vegetação,céu,1.92,8.2
+M1,nevoeiro,vegetação,terreno,1.39,5.9
+M1,nevoeiro,passeio,estrada,1.08,23.1
+M1,noite,céu,edifício,5.82,31.9
+M1,noite,passeio,estrada,5.77,67.2
+M1,noite,céu,vegetação,5.34,29.3
+M1,chuva,estrada,passeio,2.88,20.2
+M1,chuva,vegetação,terreno,1.54,6.5
+M1,chuva,passeio,estrada,1.36,27.0
+M1,neve,vegetação,céu,4.3,17.8
+M1,neve,passeio,estrada,2.76,51.4
+M1,neve,vegetação,edifício,2.11,8.7
+M2,Cityscapes,estrada,passeio,1.09,2.9
+M2,Cityscapes,edifício,sinalização,0.93,4.2
+M2,Cityscapes,edifício,vegetação,0.6,2.7
+M2,ACDC total,vegetação,céu,2.83,12.6
+M2,ACDC total,passeio,estrada,2.81,47.4
+M2,ACDC total,estrada,passeio,2.53,14.2
+M2,nevoeiro,vegetação,céu,2.77,11.8
+M2,nevoeiro,vegetação,edifício,2.0,8.6
+M2,nevoeiro,passeio,estrada,1.43,30.5
+M2,noite,céu,edifício,8.42,46.1
+M2,noite,passeio,estrada,5.42,63.0
+M2,noite,céu,vegetação,4.21,23.1
+M2,chuva,estrada,passeio,5.31,37.2
+M2,chuva,vegetação,terreno,1.85,7.8
+M2,chuva,vegetação,céu,1.61,6.8
+M2,neve,vegetação,céu,5.34,22.1
+M2,neve,vegetação,edifício,3.75,15.5
+M2,neve,passeio,estrada,3.52,65.8
+M3,Cityscapes,estrada,passeio,0.95,2.5
+M3,Cityscapes,edifício,sinalização,0.79,3.6
+M3,Cityscapes,edifício,vegetação,0.59,2.7
+M3,ACDC total,céu,edifício,2.77,9.6
+M3,ACDC total,passeio,estrada,2.58,43.4
+M3,ACDC total,vegetação,edifício,2.19,9.7
+M3,nevoeiro,vegetação,edifício,1.79,7.6
+M3,nevoeiro,passeio,estrada,0.81,17.2
+M3,nevoeiro,vegetação,terreno,0.7,3.0
+M3,noite,céu,edifício,9.83,53.9
+M3,noite,passeio,estrada,6.0,69.8
+M3,noite,céu,vegetação,5.26,28.8
+M3,chuva,estrada,passeio,1.68,11.8
+M3,chuva,passeio,estrada,1.34,26.6
+M3,chuva,vegetação,terreno,0.87,3.6
+M3,neve,vegetação,edifício,3.64,15.1
+M3,neve,passeio,estrada,2.06,38.4
+M3,neve,estrada,passeio,1.45,9.9
+M4,Cityscapes,estrada,passeio,1.12,3.0
+M4,Cityscapes,edifício,sinalização,0.81,3.7
+M4,Cityscapes,edifício,vegetação,0.75,3.4
+M4,ACDC total,passeio,estrada,2.3,38.8
+M4,ACDC total,céu,vegetação,2.23,7.8
+M4,ACDC total,céu,edifício,1.76,6.1
+M4,nevoeiro,vegetação,terreno,1.26,5.4
+M4,nevoeiro,vegetação,edifício,1.26,5.4
+M4,nevoeiro,vegetação,céu,1.26,5.4
+M4,noite,céu,vegetação,8.5,46.6
+M4,noite,céu,edifício,6.64,36.4
+M4,noite,edifício,vegetação,4.09,21.7
+M4,chuva,estrada,passeio,2.45,17.2
+M4,chuva,vegetação,terreno,1.72,7.2
+M4,chuva,passeio,estrada,1.31,26.0
+M4,neve,passeio,estrada,3.26,60.8
+M4,neve,vegetação,céu,3.13,13.0
+M4,neve,vegetação,edifício,2.35,9.7

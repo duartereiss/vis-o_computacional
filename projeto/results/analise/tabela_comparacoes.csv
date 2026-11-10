@@ -1,0 +1,12 @@
+﻿comparacao,pergunta,Cityscapes,ACDC total,nevoeiro,noite,chuva,neve
+S1 - R,só GTA5 vs dados reais,-29.51,-10.48,-16.4,-6.6,-6.59,-8.79
+S4 - R,melhor modelo só sintético vs dados reais,-23.14,-8.22,-14.46,-4.55,-7.49,-8.14
+S4 - S1,o FDA ajuda sem dados reais?,6.37,2.26,1.94,2.05,-0.9,0.65
+S3 - S2,o mau tempo sintético ajuda?,0.53,-0.62,-4.12,3.54,-2.51,-3.52
+M1 - R,juntar GTA5 aos dados reais ajuda?,-1.53,2.2,0.79,4.02,1.78,0.21
+M2 - R,juntar VIPER mau tempo aos dados reais ajuda?,-2.29,-3.54,-8.34,3.46,-4.97,-8.32
+M3 - R,o mau tempo artificial ajuda?,-0.56,3.68,4.83,3.56,1.28,3.25
+M4 - R,juntar GTA5 com FDA aos dados reais ajuda?,-1.79,3.92,3.2,7.57,1.45,0.96
+M4 - M1,o FDA ajuda com dados reais?,-0.26,1.72,2.41,3.55,-0.33,0.75
+M1 - M2,mais variedade (GTA5) vs tempo certo (VIPER),0.76,5.74,9.13,0.56,6.75,8.53
+M4 - M3,dados sintéticos com FDA vs filtros de mau tempo,-1.23,0.24,-1.63,4.01,0.17,-2.29
