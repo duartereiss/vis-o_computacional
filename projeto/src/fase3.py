@@ -12,9 +12,13 @@ Saídas em results/analise/:
   tabela_erros.csv                    as 3 confusões mais frequentes de cada modelo
   tabela_pixeis.csv                   % de pixéis de cada classe nos conjuntos de teste
   verificacao_treino.csv              desempenho de cada modelo nas suas imagens de treino
+  tabela_fase2b_miou.csv              Fase 2b: mIoU com 10/25/100% das imagens reais, com e sem GTA5
+  tabela_fase2b_comparacoes.csv       Fase 2b: diferenças de mIoU (F - R, F100 - R40k, F100 - M1)
+  tabela_fase2b_classes.csv           Fase 2b: diferença de IoU por classe com e sem pré-treino no GTA5
 Saídas em report/figures/:
   fase3_miou.png, fase3_diferenca_dominio.png, fase3_iou_classes.png, fase3_ganho_vs_R.png,
-  fase3_confusao.png, fase3_exemplos.jpg
+  fase3_confusao.png, fase3_exemplos.jpg, fase3_fase2b_curva.png
+(a análise da Fase 2b só é feita se a Fase 2b já tiver corrido: python src/fase2b.py)
 """
 import random
 
@@ -229,6 +233,97 @@ def fig_ganho(df):
     plt.close(fig)
 
 
+# --- Fase 2b: pré-treino no GTA5 + fine-tuning -----------------------------------------------
+
+# (% de imagens reais do Cityscapes, sem GTA, com pré-treino no GTA5)
+CURVA = [(10, "R10", "F10"), (25, "R25", "F25"), (100, "R", "F100")]
+# (A, B, o que a diferença A - B responde)
+COMPARACOES_2B = [
+    ("F10", "R10", "pré-treino GTA5 com 10% das imagens reais"),
+    ("F25", "R25", "pré-treino GTA5 com 25% das imagens reais"),
+    ("F100", "R", "pré-treino GTA5 com 100% das imagens reais"),
+    ("F100", "R40k", "pré-treino GTA5 vs só treinar mais tempo (mesmo nº total de iterações)"),
+    ("F100", "M1", "GTA5 como pré-treino vs misturado com os dados reais"),
+    ("R25", "R", "quanto se perde com só 25% das imagens reais"),
+]
+FUNDO = dict(fc="white", ec="none", pad=0.6)             # fundo branco atrás dos números
+EXPS_2B = ["R10", "F10", "R25", "F25", "R", "F100", "R40k", "M1"]
+DESC_2B = {"R10": (10, "não"), "F10": (10, "sim"), "R25": (25, "não"), "F25": (25, "sim"),
+           "R": (100, "não"), "F100": (100, "sim"), "R40k": (100, "não (40k iterações)"),
+           "M1": (100, "misturado no treino")}
+
+
+def tabelas_2b(df):
+    t = pd.DataFrame({nome: [valor(df, e, ts, c, "mIoU") for e in EXPS_2B] for ts, c, nome in TESTES},
+                     index=EXPS_2B)
+    t.insert(0, "% imagens reais", [DESC_2B[e][0] for e in EXPS_2B])
+    t.insert(1, "GTA5", [DESC_2B[e][1] for e in EXPS_2B])
+    t.index.name = "exp"
+    t.to_csv(OUT / "tabela_fase2b_miou.csv", encoding="utf-8-sig")
+
+    linhas = []
+    for a, b, pergunta in COMPARACOES_2B:
+        linhas.append({"comparacao": f"{a} - {b}", "pergunta": pergunta,
+                       **{nome: round(t.loc[a, nome] - t.loc[b, nome], 2) for *_, nome in TESTES}})
+    pd.DataFrame(linhas).to_csv(OUT / "tabela_fase2b_comparacoes.csv", index=False, encoding="utf-8-sig")
+
+    # diferença de IoU por classe (com GTA - sem GTA): em que classes o pré-treino ajuda?
+    linhas = []
+    for a, b, _ in COMPARACOES_2B[:4]:
+        for ts, nome in [("cityscapes_val", "Cityscapes"), ("acdc_val", "ACDC total")]:
+            linhas.append({"comparacao": f"{a} - {b}", "teste": nome,
+                           **{c: round(valor(df, a, ts, "all", f"IoU {c}") - valor(df, b, ts, "all", f"IoU {c}"), 1)
+                              for c in CATEGORIES}})
+    pd.DataFrame(linhas).to_csv(OUT / "tabela_fase2b_classes.csv", index=False, encoding="utf-8-sig")
+    return t
+
+
+def fig_curva_2b(t):
+    """mIoU em função da % de imagens reais, com e sem pré-treino no GTA5 (eixo x logarítmico)."""
+    pct = [p for p, *_ in CURVA]
+    fig, axes = plt.subplots(1, 2, figsize=(9.5, 4.2), sharex=True)
+    for ax, nome in zip(axes, ["Cityscapes", "ACDC total"]):
+        sem = [t.loc[r, nome] for _, r, _ in CURVA]
+        com = [t.loc[f, nome] for *_, f in CURVA]
+        ax.plot(pct, sem, "-o", color=AZUL, lw=2, ms=6, mec="white", label="ImageNet → Cityscapes")
+        ax.plot(pct, com, "-o", color=LARANJA, lw=2, ms=6, mec="white", label="ImageNet → GTA5 → Cityscapes")
+        ax.plot(100, t.loc["R40k", nome], "D", color=TINTA2, ms=6, mec="white",
+                label="R40k: só Cityscapes, 40k iterações")
+        ax.plot(100, t.loc["M1", nome], "s", color=TINTA, ms=6, mec="white", label="M1: Cityscapes + GTA5 misturados")
+        # valores: sem GTA à esquerda do ponto, com GTA à direita (assim não se sobrepõem)
+        for x, y in zip(pct, sem):
+            ax.annotate(f"{y:.1f}", (x, y), textcoords="offset points", xytext=(-7, 0), ha="right",
+                        va="center", color=AZUL, fontsize=8, bbox=FUNDO)
+        for x, y in zip(pct, com):
+            ax.annotate(f"{y:.1f}", (x, y), textcoords="offset points", xytext=(7, 0), ha="left",
+                        va="center", color=LARANJA, fontsize=8, bbox=FUNDO)
+        ax.set_xscale("log")
+        ax.set_xticks(pct, [f"{p}%" for p in pct])
+        ax.minorticks_off()
+        ax.set_xlim(7, 160)
+        ax.margins(y=0.12)
+        ax.set_xlabel("imagens reais anotadas (% do Cityscapes train)")
+        ax.set_ylabel("mIoU (%)")
+        ax.grid(color="#e1e0d9", lw=0.7)
+        ax.set_axisbelow(True)
+        limpa(ax)
+        ax.set_title(f"Teste: {nome}")
+    fig.suptitle("Pré-treino no GTA5: ganho pequeno no Cityscapes, nenhum ganho claro no ACDC (mau tempo)",
+                 x=0.01, ha="left", fontweight="bold")
+    fig.tight_layout(rect=(0, 0.12, 1, 1))
+    fig.legend(*axes[0].get_legend_handles_labels(), loc="lower center", ncol=2, frameon=False)
+    fig.savefig(FIG / "fase3_fase2b_curva.png")
+    plt.close(fig)
+
+
+def fase2b(df):
+    falta = set(EXPS_2B) - set(df["exp"])
+    if falta:
+        print(f"[aviso] Fase 2b por fazer (faltam {sorted(falta)}): análise da Fase 2b saltada")
+        return
+    fig_curva_2b(tabelas_2b(df))
+
+
 def fig_confusao():
     """Matrizes de confusão normalizadas por linha: para onde vão os pixéis de cada classe verdadeira."""
     exps = ["R", "S1", "S2", "M4"]
@@ -337,6 +432,7 @@ def main():
     fig_diferenca(df)
     fig_classes(df)
     fig_ganho(df)
+    fase2b(df)
     fig_confusao()
     fig_exemplos(device)
     print(verificacao_treino(device).to_string(index=False))

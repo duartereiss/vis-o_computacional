@@ -1,0 +1,7 @@
+﻿comparacao,pergunta,Cityscapes,ACDC total,nevoeiro,noite,chuva,neve
+F10 - R10,pré-treino GTA5 com 10% das imagens reais,1.22,-0.62,-0.7,0.48,-0.92,-1.12
+F25 - R25,pré-treino GTA5 com 25% das imagens reais,0.5,-1.45,-0.9,0.16,-0.13,-2.38
+F100 - R,pré-treino GTA5 com 100% das imagens reais,0.11,1.16,1.22,-0.16,1.79,0.71
+F100 - R40k,pré-treino GTA5 vs só treinar mais tempo (mesmo nº total de iterações),-1.05,0.58,0.44,-0.54,0.31,2.51
+F100 - M1,GTA5 como pré-treino vs misturado com os dados reais,1.64,-1.04,0.43,-4.18,0.01,0.5
+R25 - R,quanto se perde com só 25% das imagens reais,-2.04,0.36,0.35,-0.34,-0.13,-0.74

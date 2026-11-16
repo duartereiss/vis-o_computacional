@@ -35,6 +35,18 @@ iterações de treino. Só mudam os dados de treino. Os conjuntos sintéticos t�
 | **M3** | Cityscapes + mau tempo artificial (albumentations) | Basta simular o mau tempo com filtros? |
 | **M4** | Cityscapes + GTA5 com FDA | O FDA também ajuda quando há dados reais? |
 
+**Fase 2b – pré-treino no GTA5 + fine-tuning** (quantas imagens reais anotadas o GTA poupa?).
+O modelo S1 (ImageNet → GTA5) é afinado com imagens do Cityscapes. Os subconjuntos de 10% (298 imagens)
+e de 25% (744 imagens) são sorteados com a seed, e as imagens dos 10% estão incluídas nos 25%. Os
+modelos com e sem GTA veem exatamente as mesmas imagens reais.
+
+| | Treino | Comparar com |
+|---|---|---|
+| **R10 / R25** | ImageNet → 10% / 25% do Cityscapes | — |
+| **F10 / F25** | S1 → as mesmas 10% / 25% | R10 / R25 |
+| **F100** | S1 → Cityscapes completo | R, M1 |
+| **R40k** | como R, mas com 40000 iterações | F100 (que treinou 20000 iterações no GTA5 + 20000 no Cityscapes) |
+
 **Teste:** ACDC val, por condição (fog / night / rain / snow), e Cityscapes val.
 **Métricas:** mIoU (média das 12 classes) e IoU por classe, no geral e por condição.
 
@@ -88,5 +100,6 @@ bordas, classes ambíguas como *parking*); a mesma regra em todos os datasets.
 | 0 – Ambiente | `python src/check_env.py` | ✅ |
 | 1 – Datasets | `python src/fase1.py` (= `download_data.py` → `prepare_data.py` → `show_samples.py`) | ✅ |
 | 2 – Experiências | `python src/fase2.py` (= `train.py --exp R, S1–S4, M1–M4` → `evaluate.py`; ~14 h na RTX 2060 SUPER) | ✅ |
+| 2b – Fine-tuning | `python src/fase2b.py` (= subconjuntos 10%/25% → `train.py --exp F100, R10, F10, R25, F25, R40k` → `evaluate.py`; ~8 h) | ✅ |
 | 3 – Análise | `python src/fase3.py` (tabelas em `results/analise/`, figuras em `report/figures/`) | ⏳ a validar |
 | 4 – Relatório | *a definir* | ⏳ |
