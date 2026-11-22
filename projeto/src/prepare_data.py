@@ -264,8 +264,63 @@ def prepare_split(split):
             **{n: round(float(f), 4) for n, f in zip(names, frac)}}
 
 
+# --- Validação da Fase 4: cidades inteiras do cityscapes_train ---------------------------------
+
+VAL_TARGET = 500                             # nº aproximado de imagens de validação
+
+
+def city(path):
+    """Nome da cidade a partir do nome do ficheiro (ex.: 'aachen_000000_000019_leftImg8bit.jpg')."""
+    return Path(path).name.split("_")[0]
+
+
+def split_stats(split):
+    """Estatísticas de um split só com CSV (frações de pixéis contadas nas máscaras)."""
+    with open(OUT / "splits" / f"{split}.csv", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    counts = np.zeros(256)
+    for r in rows:
+        counts += np.bincount(cv2.imread(str(OUT / r["mask"]), cv2.IMREAD_GRAYSCALE).ravel(), minlength=256)
+    frac = counts[list(range(len(CATEGORIES))) + [IGNORE]] / counts.sum()
+    return {"split": split, "images": len(rows), "skipped": 0,
+            "conditions": " ".join(sorted({r["condition"] for r in rows})),
+            **{n: round(float(f), 4) for n, f in zip(CATEGORIES + ["ignore"], frac)}}
+
+
+def make_valsplit():
+    """Separa do cityscapes_train cidades INTEIRAS (~500 imagens) para validação.
+
+    Cidades inteiras: as imagens da mesma cidade são frames de sequências parecidas; se umas
+    ficassem no treino e outras na validação, a validação seria demasiado fácil (otimista).
+    Ordem das cidades sorteada com a seed; uma cidade entra se o total não passar de 550;
+    pára quando chega a 450. O cityscapes_val continua a ser só o TESTE final.
+    """
+    with open(OUT / "splits" / "cityscapes_train.csv", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    n_city = {}
+    for r in rows:
+        n_city[city(r["image"])] = n_city.get(city(r["image"]), 0) + 1
+    cities = sorted(n_city)
+    random.Random(SEED).shuffle(cities)
+    val, total = set(), 0
+    for c in cities:
+        if total + n_city[c] <= VAL_TARGET * 1.1:
+            val.add(c)
+            total += n_city[c]
+        if total >= VAL_TARGET * 0.9:
+            break
+    for split, keep in [("cityscapes_valsplit", True), ("cityscapes_train_tr", False)]:
+        with open(OUT / "splits" / f"{split}.csv", "w", newline="", encoding="utf-8") as f:
+            wr = csv.DictWriter(f, fieldnames=["image", "mask", "condition"])
+            wr.writeheader()
+            wr.writerows(r for r in rows if (city(r["image"]) in val) == keep)
+    print(f"cityscapes_valsplit: {total} imagens ({', '.join(sorted(val))}); "
+          f"cityscapes_train_tr: {len(rows) - total} imagens")
+    return [split_stats("cityscapes_valsplit"), split_stats("cityscapes_train_tr")]
+
+
 def main():
-    # argumentos: nomes de datasets (ex.: gta5) ou de splits (ex.: gta5_train_full)
+    # argumentos: nomes de datasets (ex.: gta5) ou de splits (ex.: gta5_train_full, cityscapes_valsplit)
     wanted = sys.argv[1:] or list(DATASET_OF)
     stats_file = ROOT / "results" / "dataset_stats.csv"
     fields = ["split", "images", "skipped", "conditions"] + CATEGORIES + ["ignore"]
@@ -273,6 +328,11 @@ def main():
     if stats_file.exists():                                  # mantém as linhas dos outros datasets
         with open(stats_file, encoding="utf-8") as f:
             stats = {r["split"]: r for r in csv.DictReader(f) if set(r) == set(fields)}
+    if "cityscapes" in wanted or "cityscapes_valsplit" in wanted:
+        wanted = [w for w in wanted if w != "cityscapes_valsplit"]
+        valsplit = True
+    else:
+        valsplit = False
     for ds in wanted:
         for split in DATASET_OF.get(ds, [ds]):
             try:
@@ -282,10 +342,14 @@ def main():
                 s = None
             if s:
                 stats[split] = s
+    if valsplit:                                             # depois do cityscapes_train estar processado
+        for s in make_valsplit():
+            stats[s["split"]] = s
+    order = list(SPLITS) + ["cityscapes_valsplit", "cityscapes_train_tr"]
     with open(stats_file, "w", newline="", encoding="utf-8") as f:
         wr = csv.DictWriter(f, fieldnames=fields)
         wr.writeheader()
-        wr.writerows(stats[k] for k in SPLITS if k in stats)
+        wr.writerows(stats[k] for k in order if k in stats)
     print(f"estatísticas em {stats_file.relative_to(ROOT)}")
 
 
