@@ -88,6 +88,35 @@ def fda(src, trg, beta):
     return np.clip(np.real(out), 0, 255).astype(np.uint8)
 
 
+# --- FDA e normalização na GPU (experiências da Fase 4) -------------------------------------------
+
+def fda_torch(src, trg, beta):
+    """O mesmo FDA que fda(), mas para um batch na GPU (torch.fft), muito mais rápido.
+
+    src, trg: tensores float (B, 3, H, W) com valores de píxel 0–255 (ANTES da normalização).
+    Mesma fórmula e mesmo beta: janela central de meia-largura b = floor(min(H, W) * beta).
+    Devolve float 0–255 (sem arredondar para inteiro, ao contrário da versão numpy).
+    """
+    f_src = torch.fft.fftshift(torch.fft.fft2(src), dim=(-2, -1))
+    f_trg = torch.fft.fftshift(torch.fft.fft2(trg), dim=(-2, -1))
+    amp, phase = f_src.abs(), f_src.angle()
+
+    h, w = src.shape[-2:]
+    b = int(np.floor(min(h, w) * beta))
+    cy, cx = h // 2, w // 2
+    amp[..., cy - b:cy + b + 1, cx - b:cx + b + 1] = f_trg.abs()[..., cy - b:cy + b + 1, cx - b:cx + b + 1]
+
+    out = torch.fft.ifft2(torch.fft.ifftshift(torch.polar(amp, phase), dim=(-2, -1)))
+    return out.real.clamp(0, 255)
+
+
+def normalize_gpu(x):
+    """Píxeis 0–255 (B, 3, H, W) em RGB -> normalização do ImageNet (igual a to_tensor, mas na GPU)."""
+    mean = torch.tensor(MEAN, device=x.device).view(1, 3, 1, 1)
+    std = torch.tensor(STD, device=x.device).view(1, 3, 1, 1)
+    return (x.float() / 255 - mean) / std
+
+
 # --- Dataset ---------------------------------------------------------------------------------
 
 class SegDataset(Dataset):
@@ -96,15 +125,31 @@ class SegDataset(Dataset):
     train=True   -> augmentations de treino (recortes 512x512)
     weather=True -> M3: mau tempo artificial nas imagens do Cityscapes
     fda_on=split -> S4/M4: aplica FDA às imagens desse split, com estilo de imagens do Cityscapes train
+
+    Experiências da Fase 4 (normalização e FDA passam para a GPU, no ciclo de treino):
+    raw=True       -> devolve a imagem em píxeis 0–255 (uint8, RGB), SEM normalização
+    fda_gpu=split  -> para as imagens desse split devolve também uma imagem de referência do
+                      cityscapes_train_tr (nunca da validação), redimensionada para crop x crop;
+                      o FDA é aplicado depois, ao batch, na GPU (train.py)
     """
 
-    def __init__(self, splits, train=False, weather=False, fda_on=None):
+    def __init__(self, splits, train=False, weather=False, fda_on=None, raw=False, fda_gpu=None):
         self.rows = [r for s in splits for r in read_split(s)]
         self.train = train
         self.aug = train_transform() if train else None
         self.weather = weather_transform() if weather else None
         self.fda_on = fda_on
         self.fda_refs = [r["image"] for r in read_split("cityscapes_train")] if fda_on else None
+        self.raw = raw
+        self.fda_gpu = fda_gpu
+        self.gpu_refs = [r["image"] for r in read_split("cityscapes_train_tr")] if fda_gpu else None
+
+    def reference(self):
+        """Imagem real sorteada, redimensionada para crop x crop, uint8 RGB (3, H, W)."""
+        crop = CFG["data"]["crop"]
+        ref = cv2.resize(cv2.imread(str(PROC / random.choice(self.gpu_refs))), (crop, crop),
+                         interpolation=cv2.INTER_AREA)
+        return torch.from_numpy(cv2.cvtColor(ref, cv2.COLOR_BGR2RGB).transpose(2, 0, 1).copy())
 
     def __len__(self):
         return len(self.rows)
@@ -122,6 +167,15 @@ class SegDataset(Dataset):
         if self.aug:
             out = self.aug(image=img, mask=mask)
             img, mask = out["image"], out["mask"]
+
+        if self.raw:                                         # Fase 4: normalização (e FDA) na GPU
+            x = torch.from_numpy(cv2.cvtColor(img, cv2.COLOR_BGR2RGB).transpose(2, 0, 1).copy())
+            y = torch.from_numpy(mask.astype(np.int64))
+            if self.fda_gpu:
+                apply = r["split"] == self.fda_gpu           # só as imagens sintéticas recebem FDA
+                ref = self.reference() if apply else torch.zeros_like(x)
+                return x, y, r["condition"], ref, apply
+            return x, y, r["condition"]
 
         x, y = to_tensor(img, mask)
         return x, y, r["condition"]
