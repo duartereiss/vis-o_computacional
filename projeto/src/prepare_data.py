@@ -21,6 +21,10 @@ Splits:
   cityscapes_val        500 imagens (TESTE: os labels do test do Cityscapes são privados)
   acdc_val              406 imagens reais com mau tempo, coluna "condition" (TESTE)
   gta5_train           6400 imagens sintéticas (partes 01–03 do GTA5), sobretudo bom tempo
+  gta5_train_full      TODAS as imagens válidas do GTA5 descarregadas, sem amostragem (Fase 4)
+  cityscapes_valsplit  ~500 imagens do cityscapes_train, cidades inteiras: VALIDAÇÃO da Fase 4
+  cityscapes_train_tr  o resto do cityscapes_train: treino da Fase 4
+                       (estes dois só têm um CSV: usam as imagens já processadas do cityscapes_train)
   viper_clear_train    6400 imagens sintéticas do VIPER com bom tempo (day/sunset)
   viper_adverse_train  6400 imagens sintéticas do VIPER com mau tempo (rain/snow/night)
 Os três conjuntos sintéticos têm o mesmo tamanho (comparação justa entre fontes).
@@ -129,10 +133,18 @@ def list_acdc(split):
     return pairs
 
 
-def list_gta5():
+GTA5_PARTS_1_3 = 7500                        # as partes 01–03 são as imagens 00001.png a 07500.png
+
+
+def list_gta5(full=False):
+    """full=False: amostra de 6400 das partes 01–03 (gta5_train, igual à das experiências antigas,
+    mesmo depois de descarregar as outras partes). full=True: todas as imagens descarregadas."""
     # O GTA5 não tem metadados de tempo; é quase todo de dia com bom tempo.
-    return sample([(img, RAW / "gta5" / "labels" / img.name, "synthetic")
-                   for img in sorted((RAW / "gta5" / "images").glob("*.png"))])
+    pairs = [(img, RAW / "gta5" / "labels" / img.name, "synthetic")
+             for img in sorted((RAW / "gta5" / "images").glob("*.png"))]
+    if full:
+        return pairs
+    return sample([p for p in pairs if int(p[0].stem) <= GTA5_PARTS_1_3])
 
 
 def viper_conditions():
@@ -169,11 +181,12 @@ SPLITS = {
     "cityscapes_val": (lambda: list_cityscapes("val"), CS_LUT),
     "acdc_val": (lambda: list_acdc("val"), CS_LUT),
     "gta5_train": (list_gta5, CS_LUT),
+    "gta5_train_full": (lambda: list_gta5(full=True), CS_LUT),
     "viper_clear_train": (lambda: list_viper(VIPER_CLEAR), VIPER_LUT),
     "viper_adverse_train": (lambda: list_viper(VIPER_ADVERSE), VIPER_LUT),
 }
 DATASET_OF = {"cityscapes": ["cityscapes_train", "cityscapes_val"], "acdc": ["acdc_val"],
-              "gta5": ["gta5_train"], "viper": ["viper_clear_train", "viper_adverse_train"]}
+              "gta5": ["gta5_train", "gta5_train_full"], "viper": ["viper_clear_train", "viper_adverse_train"]}
 
 
 # --- Processar uma imagem ---------------------------------------------------------------------
@@ -252,6 +265,7 @@ def prepare_split(split):
 
 
 def main():
+    # argumentos: nomes de datasets (ex.: gta5) ou de splits (ex.: gta5_train_full)
     wanted = sys.argv[1:] or list(DATASET_OF)
     stats_file = ROOT / "results" / "dataset_stats.csv"
     fields = ["split", "images", "skipped", "conditions"] + CATEGORIES + ["ignore"]
@@ -260,7 +274,7 @@ def main():
         with open(stats_file, encoding="utf-8") as f:
             stats = {r["split"]: r for r in csv.DictReader(f) if set(r) == set(fields)}
     for ds in wanted:
-        for split in DATASET_OF[ds]:
+        for split in DATASET_OF.get(ds, [ds]):
             try:
                 s = prepare_split(split)
             except RuntimeError as e:

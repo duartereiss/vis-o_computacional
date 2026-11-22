@@ -4,7 +4,9 @@ Cityscapes e ACDC exigem registo e são descarregados à mão (ver README).
 
 Uso:  python src/download_data.py
 
-- GTA5 "Playing for Data": partes 01–03 (7500 imagens, ~18 GB).
+- GTA5 "Playing for Data": as 10 partes (24 966 imagens, ~60 GB descomprimidas; cada zip tem ~6 GB e
+  é apagado depois de descomprimido). As experiências antigas usam só as partes 01–03 (gta5_train);
+  as da Fase 4 usam todas (gta5_train_full).
 - VIPER "Playing for Benchmarks": treino com 1 frame em cada 10, todas as 77 sequências
   (imagens jpg 2,7 GB + labels 0,5 GB + condição de cada sequência). A escolha das
   sequências de mau tempo é feita depois, em prepare_data.py.
@@ -22,9 +24,9 @@ from tqdm import tqdm
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data" / "raw"
 
-# GTA5: download direto do servidor da TU Darmstadt (partes 01–03 = 7500 imagens; usam-se 6400)
+# GTA5: download direto do servidor da TU Darmstadt, partes 01–10 (as partes já descarregadas são saltadas)
 GTA5_URL = "https://download.visinf.tu-darmstadt.de/data/from_games/data/{}.zip"
-GTA5_FILES = [f"{p:02d}_{k}" for p in (1, 2, 3) for k in ("images", "labels")]
+GTA5_FILES = [f"{p:02d}_{k}" for p in range(1, 11) for k in ("images", "labels")]
 
 # VIPER: IDs do Google Drive tirados da página de download (data/raw/viper/download_page.html,
 # depois de aceitar os termos em https://playing-for-benchmarks.org/download/)
