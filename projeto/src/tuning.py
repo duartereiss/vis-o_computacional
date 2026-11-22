@@ -1,6 +1,6 @@
 """Fase 4: afinação dos hiperparâmetros, um de cada vez, na VALIDAÇÃO (cityscapes_valsplit).
 
-Uso:  python src/tuning.py        (~10 treinos de 10 000 iterações, ~6 h na RTX 2060 SUPER)
+Uso:  python src/tuning.py        (10 treinos de 10 000 iterações, ~7–8 h na RTX 2060 SUPER)
 
 O teste final (cityscapes_val) nunca é usado para escolher nada.
   Passo 1: lr do encoder em G1 (só GTA5): 3e-5, 6e-5, 1.2e-4 (o descodificador usa sempre 10x)

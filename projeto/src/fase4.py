@@ -1,6 +1,6 @@
 """Fase 4 completa com um só comando: sintético (GTA5) -> real (Cityscapes).
 
-Uso:  python src/fase4.py        (~18 h na RTX 2060 SUPER: afinação ~6 h + 5 treinos de ~2h20)
+Uso:  python src/fase4.py        (~22 h na RTX 2060 SUPER: afinação ~7–8 h + 5 treinos de ~2h50)
 
 Pergunta: quanto da diferença entre um modelo treinado só com o GTA5 (G1) e um treinado com dados
 reais (R2) é recuperada pelo FDA e por filtros fotométricos, sem usar nenhum label real?

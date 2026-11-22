@@ -2,7 +2,11 @@
 
 Projeto da UC de Visão Computacional.
 
-**Pergunta de investigação:** dados sintéticos do GTA V com mau tempo melhoram a segmentação
+> **Foco atual: [Fase 4 – sintético → real](#fase-4--sintético--real).** As secções seguintes (mau tempo,
+> ACDC, VIPER, experiências R, S1–S4, M1–M4 e Fase 2b) são **trabalho exploratório anterior**: mantêm-se
+> (código e resultados reproduzíveis), mas a pergunta principal passou a ser a da Fase 4.
+
+**Pergunta de investigação (trabalho exploratório):** dados sintéticos do GTA V com mau tempo melhoram a segmentação
 semântica de cenas de estrada em imagens reais com mau tempo (chuva, neve, nevoeiro, noite)?
 
 **Tarefa:** segmentação semântica em 12 classes. São as 19 classes de avaliação do Cityscapes, com as
@@ -102,4 +106,54 @@ bordas, classes ambíguas como *parking*); a mesma regra em todos os datasets.
 | 2 – Experiências | `python src/fase2.py` (= `train.py --exp R, S1–S4, M1–M4` → `evaluate.py`; ~14 h na RTX 2060 SUPER) | ✅ |
 | 2b – Fine-tuning | `python src/fase2b.py` (= subconjuntos 10%/25% → `train.py --exp F100, R10, F10, R25, F25, R40k` → `evaluate.py`; ~8 h) | ✅ |
 | 3 – Análise | `python src/fase3.py` (tabelas em `results/analise/`, figuras em `report/figures/`) | ⏳ a validar |
-| 4 – Relatório | *a definir* | ⏳ |
+| 4 – Sintético → real | `python src/fase4.py` (= `tuning.py` → `train.py --exp R2, G1–G4` → `evaluate.py --sets cityscapes_val` → tabela e figura; ver abaixo) | ⏳ por treinar |
+
+## Fase 4 – sintético → real
+
+**Pergunta:** um modelo treinado **só com o GTA5** (sem nenhum label real) quanto fica atrás de um
+modelo treinado com dados reais, no Cityscapes? E quanto dessa diferença recuperam o **FDA** e
+**filtros fotométricos** aplicados às imagens do jogo?
+
+| | Treino | Papel |
+|---|---|---|
+| **R2** | `cityscapes_train_tr` (Cityscapes train sem as cidades da validação, 2433 imagens) | teto: dados reais |
+| **G1** | `gta5_train_full` (GTA5 completo) | só sintético, sem adaptação |
+| **G2** | GTA5 completo + filtros (ColorJitter, GaussianBlur, GaussNoise) | os filtros ajudam? |
+| **G3** | GTA5 completo + FDA (na GPU) | o FDA ajuda? |
+| **G4** | GTA5 completo + FDA + filtros | somam-se? |
+
+Medida principal: mIoU no `cityscapes_val` e **% da diferença G1 → R2 recuperada** =
+(mIoU(Gk) − mIoU(G1)) / (mIoU(R2) − mIoU(G1)).
+
+**Protocolo (sem afinar no teste):**
+- **Validação** = `cityscapes_valsplit`: cidades inteiras do Cityscapes train (darmstadt, jena,
+  stuttgart, weimar; 542 imagens), escolhidas com a seed. Cidades inteiras evitam frames quase iguais
+  no treino e na validação. As referências de estilo do FDA vêm só de `cityscapes_train_tr`.
+- **Teste** = `cityscapes_val` (500 imagens), usado uma única vez, no fim.
+- **Afinação** (`src/tuning.py`), um hiperparâmetro de cada vez, treinos de 10 000 iterações:
+  lr do encoder em G1 (3e-5, 6e-5, 1.2e-4) → beta do FDA em G3 (0.01, 0.05, 0.09) → filtros em G2
+  (p ∈ {0.5, 0.8} × intensidade ∈ {suave, forte}). Um valor novo só substitui o atual se ganhar ≥ 0,5
+  pontos na validação. Resultado em `results/tuning.csv` e `configs/final.yaml`.
+- **Treino final**: R2, G1–G4 com 40 000 iterações e os valores de `configs/final.yaml`.
+
+**Implementação:** nestas experiências a normalização do ImageNet e o FDA passam para a GPU
+(`torch.fft`, aplicado ao batch, só às imagens do GTA5, em píxeis 0–255 antes da normalização). É a
+mesma fórmula do FDA numpy das experiências S4/M4 (`python src/test_fda.py` compara as duas: diferença
+máxima de 1 nível de cinzento, da truncatura para inteiro). S4 e M4 continuam a usar a versão numpy.
+
+**Dados:** `python src/download_data.py` descarrega as 10 partes do GTA5 (~60 GB descomprimidas; as
+partes já descarregadas são saltadas) e `python src/prepare_data.py gta5_train_full` cria o split.
+
+**Tempo estimado (RTX 2060 SUPER)**, a partir de treinos de teste de 200 iterações (22/11/2026):
+
+| | s/iteração | memória máx. GPU (PyTorch) | 40 000 iterações |
+|---|---|---|---|
+| R2 | 0,24 | 3,9 GB | ~2h40 |
+| G1 | 0,24 | 3,9 GB | ~2h40 |
+| G2 (filtros) | 0,25 | 3,9 GB | ~2h50 |
+| G3 (FDA na GPU) | 0,26 | 3,9 GB | ~2h50 |
+| G4 (FDA + filtros) | 0,26 | 3,9 GB | ~2h55 |
+| G1 com `--encoder mit_b1` | 0,26 | 4,8 GB | ~2h55 |
+
+Afinação: 10 treinos de 10 000 iterações (~45 min cada) ≈ 7–8 h. Treino final: 5 × ~2h50 ≈ 14 h.
+**Total de `fase4.py`: ~22 h.** O FDA na GPU custa ~6% de tempo (na versão numpy das S4/M4 era ~2×).
