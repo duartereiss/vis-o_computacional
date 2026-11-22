@@ -38,3 +38,9 @@ weather_aug:
 # S4 e M4: FDA (Fourier Domain Adaptation) nas imagens do GTA5, com o "estilo" do Cityscapes
 fda:
   beta: 0.01                      # tamanho da janela de baixas frequências trocada (valor do artigo)
+                                  # (na Fase 4 também; pode ser mudado com --fda-beta / configs/final.yaml)
+
+# Fase 4 (G2, G4): "filtros" fotométricos nas imagens sintéticas (ColorJitter, GaussianBlur, GaussNoise)
+photo_aug:
+  p: 0.5                          # probabilidade de uma imagem sintética ser filtrada
+  strength: suave                 # suave ou forte (intensidades definidas em PHOTO_LEVELS, src/dataset.py)

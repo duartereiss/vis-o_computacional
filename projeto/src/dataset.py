@@ -64,6 +64,27 @@ def weather_transform():
     ], p=CFG["weather_aug"]["p"])
 
 
+# Fase 4: "filtros" fotométricos nas imagens sintéticas. Mudam a aparência (cor, nitidez, ruído)
+# sem mudar a geometria, por isso a máscara continua certa. Dois níveis de intensidade:
+PHOTO_LEVELS = {
+    #          ColorJitter: brilho, contraste, saturação, matiz | blur (kernel, sigma) | ruído (desvio, fração de 255)
+    "suave": dict(jitter=(0.2, 0.2, 0.2, 0.05), blur=((3, 5), (0.1, 1.0)), noise=(0.01, 0.03)),
+    "forte": dict(jitter=(0.4, 0.4, 0.4, 0.10), blur=((3, 7), (0.5, 2.0)), noise=(0.03, 0.06)),
+}
+
+
+def photo_transform(p, strength):
+    """Com probabilidade p a imagem é "filtrada": muda sempre a cor (ColorJitter) e, com
+    probabilidade 0,5 cada, fica desfocada (GaussianBlur) e com ruído (GaussNoise)."""
+    lv = PHOTO_LEVELS[strength]
+    b, c, s, h = lv["jitter"]
+    return A.Sequential([
+        A.ColorJitter(brightness=b, contrast=c, saturation=s, hue=h, p=1),
+        A.GaussianBlur(blur_limit=lv["blur"][0], sigma_limit=lv["blur"][1], p=0.5),
+        A.GaussNoise(std_range=lv["noise"], p=0.5),
+    ], p=p)
+
+
 # --- FDA (S4, M4) --------------------------------------------------------------------------------
 
 def fda(src, trg, beta):
@@ -131,9 +152,10 @@ class SegDataset(Dataset):
     fda_gpu=split  -> para as imagens desse split devolve também uma imagem de referência do
                       cityscapes_train_tr (nunca da validação), redimensionada para crop x crop;
                       o FDA é aplicado depois, ao batch, na GPU (train.py)
+    photo=(p, strength) -> filtros fotométricos nas imagens SINTÉTICAS (GTA5/VIPER), depois do recorte
     """
 
-    def __init__(self, splits, train=False, weather=False, fda_on=None, raw=False, fda_gpu=None):
+    def __init__(self, splits, train=False, weather=False, fda_on=None, raw=False, fda_gpu=None, photo=None):
         self.rows = [r for s in splits for r in read_split(s)]
         self.train = train
         self.aug = train_transform() if train else None
@@ -143,6 +165,7 @@ class SegDataset(Dataset):
         self.raw = raw
         self.fda_gpu = fda_gpu
         self.gpu_refs = [r["image"] for r in read_split("cityscapes_train_tr")] if fda_gpu else None
+        self.photo = photo_transform(*photo) if photo else None
 
     def reference(self):
         """Imagem real sorteada, redimensionada para crop x crop, uint8 RGB (3, H, W)."""
@@ -167,6 +190,8 @@ class SegDataset(Dataset):
         if self.aug:
             out = self.aug(image=img, mask=mask)
             img, mask = out["image"], out["mask"]
+        if self.photo and r["split"].startswith(("gta5", "viper")):
+            img = self.photo(image=img)["image"]
 
         if self.raw:                                         # Fase 4: normalização (e FDA) na GPU
             x = torch.from_numpy(cv2.cvtColor(img, cv2.COLOR_BGR2RGB).transpose(2, 0, 1).copy())
