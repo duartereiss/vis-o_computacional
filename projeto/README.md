@@ -106,7 +106,7 @@ bordas, classes ambíguas como *parking*); a mesma regra em todos os datasets.
 | 2 – Experiências | `python src/fase2.py` (= `train.py --exp R, S1–S4, M1–M4` → `evaluate.py`; ~14 h na RTX 2060 SUPER) | ✅ |
 | 2b – Fine-tuning | `python src/fase2b.py` (= subconjuntos 10%/25% → `train.py --exp F100, R10, F10, R25, F25, R40k` → `evaluate.py`; ~8 h) | ✅ |
 | 3 – Análise | `python src/fase3.py` (tabelas em `results/analise/`, figuras em `report/figures/`) | ⏳ a validar |
-| 4 – Sintético → real | `python src/fase4.py` (= `tuning.py` → `train.py --exp R2, G1–G4` → `evaluate.py --sets cityscapes_val` → tabela e figura; ver abaixo) | ⏳ por treinar |
+| 4 – Sintético → real | `python src/fase4.py <etapa>` (por etapas: `afinar1–3` → `R2`, `G1–G4` → `analise`; `python src/fase4.py` mostra o estado; `tudo` corre todas; ver abaixo) | ⏳ por treinar |
 
 ## Fase 4 – sintético → real
 
@@ -156,4 +156,19 @@ partes já descarregadas são saltadas) e `python src/prepare_data.py gta5_train
 | G1 com `--encoder mit_b1` | 0,26 | 4,8 GB | ~2h55 |
 
 Afinação: 10 treinos de 10 000 iterações (~45 min cada) ≈ 7–8 h. Treino final: 5 × ~2h50 ≈ 14 h.
-**Total de `fase4.py`: ~22 h.** O FDA na GPU custa ~6% de tempo (na versão numpy das S4/M4 era ~2×).
+**Total: ~22 h**, por isso a Fase 4 corre **por etapas** (cada uma pára no fim):
+
+| Etapa | Comando | Tempo |
+|---|---|---|
+| Estado / próxima etapa | `python src/fase4.py` | — |
+| Afinação: lr (G1) | `python src/fase4.py afinar1` | ~2 h |
+| Afinação: beta do FDA (G3) | `python src/fase4.py afinar2` | ~2h15 |
+| Afinação: filtros (G2) → `configs/final.yaml` | `python src/fase4.py afinar3` | ~3 h |
+| Treino final + avaliação | `python src/fase4.py R2` (e `G1`, `G2`, `G3`, `G4`) | ~2h40–2h55 cada |
+| Tabela e figura | `python src/fase4.py analise` | ~1 min |
+
+Cada etapa verifica se as anteriores estão feitas e se o GTA5 está completo. Um treino interrompido
+continua do último checkpoint ao repetir o mesmo comando. `python src/fase4.py tudo` corre tudo seguido.
+
+**Espaço em disco:** as partes 04–10 do GTA5 são 42,6 GB de zips (~42,6 GB descomprimidas; cada zip é
+apagado depois de descomprimido) e o `gta5_train_full` processado ocupa ~4,6 GB. O FDA na GPU custa ~6% de tempo (na versão numpy das S4/M4 era ~2×).

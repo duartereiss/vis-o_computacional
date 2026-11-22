@@ -1,6 +1,8 @@
 """Fase 4: afinação dos hiperparâmetros, um de cada vez, na VALIDAÇÃO (cityscapes_valsplit).
 
-Uso:  python src/tuning.py        (10 treinos de 10 000 iterações, ~7–8 h na RTX 2060 SUPER)
+Uso:  python src/tuning.py            (os 3 passos seguidos: 10 treinos de 10 000 iterações, ~7 h)
+      python src/tuning.py --passo 2   (só até ao passo 2; os passos anteriores têm de estar feitos)
+      (normalmente corre-se por etapas com src/fase4.py afinar1 / afinar2 / afinar3)
 
 O teste final (cityscapes_val) nunca é usado para escolher nada.
   Passo 1: lr do encoder em G1 (só GTA5): 3e-5, 6e-5, 1.2e-4 (o descodificador usa sempre 10x)
@@ -15,6 +17,7 @@ Saídas:
   configs/final.yaml     valores escolhidos (usados por R2 e G1–G4)
 Treinos já feitos são saltados e treinos interrompidos continuam (como fase2.py).
 """
+import argparse
 import json
 import subprocess
 import sys
@@ -56,17 +59,26 @@ def treina_e_avalia(exp, nome, hp, device):
     return linha["mIoU"], round(info.get("s_por_iteracao", float("nan")) * ITERS / 60, 1)
 
 
-def main():
+def nome_treino(passo, params, valor):
+    return f"tune{passo}_" + "_".join(f"{p}{v}" for p, v in zip(params, valor))
+
+
+def main(ate=len(PASSOS)):
+    """Corre os passos 1..ate. Os passos antes de 'ate' têm de estar completos em tuning.csv
+    (só se lê o resultado deles); o configs/final.yaml só é escrito depois do último passo."""
     device = "cuda" if torch.cuda.is_available() else "cpu"
     # valores atuais = os do base.yaml
     escolha = {"lr": CFG["train"]["lr"], "fda_beta": CFG["fda"]["beta"], "photo_p": CFG["photo_aug"]["p"],
                "photo_strength": CFG["photo_aug"]["strength"], "encoder": CFG["model"]["encoder"]}
     feitos = pd.read_csv(OUT) if OUT.exists() else pd.DataFrame(columns=["nome"])
 
-    for passo, exp, params, valores in PASSOS:
+    for passo, exp, params, valores in PASSOS[:ate]:
         resultados = {}
         for valor in valores:
-            nome = f"tune{passo}_" + "_".join(f"{p}{v}" for p, v in zip(params, valor))
+            nome = nome_treino(passo, params, valor)
+            if passo < ate and nome not in set(feitos["nome"]):
+                raise SystemExit(f"o passo {passo} da afinação ainda não está completo: corre-o primeiro "
+                                 f"(python src/fase4.py afinar{passo})")
             if nome in set(feitos["nome"]):
                 resultados[valor] = feitos.set_index("nome").loc[nome, "mIoU"]
                 print(f"[ok] {nome}: mIoU {resultados[valor]}")
@@ -88,10 +100,16 @@ def main():
         print(f"passo {passo} ({'+'.join(params)}): atual {atual} {resultados[atual]}, melhor {melhor} "
               f"{resultados[melhor]} -> fica {tuple(escolha[p] for p in params)}")
 
+    if ate < len(PASSOS):
+        print(f"passo {ate} concluído; falta(m) o(s) passo(s) {ate + 1}–{len(PASSOS)}")
+        return
     FINAL.write_text("# Valores escolhidos por src/tuning.py (validação: cityscapes_valsplit). Usados por R2, G1–G4.\n"
                      + yaml.safe_dump(escolha, sort_keys=False, allow_unicode=True), encoding="utf-8")
     print(f"valores finais em {FINAL.relative_to(ROOT)}: {escolha}")
 
 
 if __name__ == "__main__":
-    main()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--passo", type=int, choices=range(1, len(PASSOS) + 1), default=len(PASSOS),
+                    help="corre até este passo (por omissão: todos)")
+    main(ap.parse_args().passo)
