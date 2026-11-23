@@ -12,10 +12,15 @@ Uso:  python src/download_data.py
   sequências de mau tempo é feita depois, em prepare_data.py.
 
 Se um ficheiro já existir, não é descarregado outra vez (pode correr-se de novo sem problema).
+O servidor do GTA5 limita cada ligação a ~0,6 MB/s, por isso as partes são descarregadas em
+paralelo (uma ligação por ficheiro). Um download interrompido continua de onde parou (.part).
 """
 import shutil
+import threading
+import time
 import urllib.request
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import gdown
@@ -37,17 +42,37 @@ VIPER_FILES = {
 }
 
 
+GTA5_PARALELO = 8                            # downloads simultâneos do GTA5
+TENTATIVAS = 20                              # se a ligação cair, tenta outra vez (continuando o .part)
+
+
 def download_http(url, dest):
-    """Descarrega um URL para dest com barra de progresso (via ficheiro .part, para não deixar
-    um zip incompleto com o nome final se o download for interrompido)."""
+    """Descarrega um URL para dest com barra de progresso, via ficheiro .part (para não deixar um zip
+    incompleto com o nome final). Se a ligação falhar, continua do ponto onde parou (HTTP Range)."""
     tmp = dest.with_suffix(dest.suffix + ".part")
-    with urllib.request.urlopen(url) as r, open(tmp, "wb") as f:
-        total = int(r.headers.get("Content-Length", 0))
-        with tqdm(total=total, unit="B", unit_scale=True, desc=dest.name) as bar:
-            while chunk := r.read(1 << 20):
-                f.write(chunk)
-                bar.update(len(chunk))
-    tmp.rename(dest)
+    for tentativa in range(1, TENTATIVAS + 1):
+        try:
+            feito = tmp.stat().st_size if tmp.exists() else 0
+            req = urllib.request.Request(url, headers={"Range": f"bytes={feito}-"} if feito else {})
+            with urllib.request.urlopen(req, timeout=60) as r:
+                if feito and r.status != 206:                # o servidor ignorou o Range: recomeça
+                    feito = 0
+                total = feito + int(r.headers.get("Content-Length", 0))
+                with (open(tmp, "ab" if feito else "wb") as f,
+                      tqdm(total=total, initial=feito, unit="B", unit_scale=True, desc=dest.name) as bar):
+                    while chunk := r.read(1 << 20):
+                        f.write(chunk)
+                        bar.update(len(chunk))
+            if tmp.stat().st_size == total:
+                tmp.rename(dest)
+                return
+        except OSError as e:                                 # inclui timeouts e ligações cortadas
+            print(f"  {dest.name}: erro ({e}), tentativa {tentativa}/{TENTATIVAS}")
+        time.sleep(30)
+    raise RuntimeError(f"não consegui descarregar {dest.name}")
+
+
+UNZIP_LOCK = threading.Lock()                # descomprime um zip de cada vez (controla o espaço em disco)
 
 
 def unzip(zip_path, out_dir):
@@ -55,10 +80,11 @@ def unzip(zip_path, out_dir):
     if not zipfile.is_zipfile(zip_path):          # ex.: o ficheiro de condições pode vir em .txt simples
         zip_path.rename(zip_path.with_suffix(".txt"))
         return
-    print(f"  a descomprimir {zip_path.name} ...")
-    with zipfile.ZipFile(zip_path) as z:
-        z.extractall(out_dir)
-    zip_path.unlink()
+    with UNZIP_LOCK:
+        print(f"  a descomprimir {zip_path.name} ...")
+        with zipfile.ZipFile(zip_path) as z:
+            z.extractall(out_dir)
+        zip_path.unlink()
 
 
 def get(name, out_dir, fetch):
@@ -78,8 +104,10 @@ def get(name, out_dir, fetch):
 def main():
     print(f"espaço livre: {shutil.disk_usage(RAW.parent).free / 1e9:.0f} GB")
 
-    for f in GTA5_FILES:
-        get(f"{f}.zip", RAW / "gta5", lambda p, f=f: download_http(GTA5_URL.format(f), p))
+    def gta5(f):
+        get(f"{f}.zip", RAW / "gta5", lambda p: download_http(GTA5_URL.format(f), p))
+    with ThreadPoolExecutor(GTA5_PARALELO) as ex:
+        list(ex.map(gta5, GTA5_FILES))                   # list(): mostra o erro se algum falhar
 
     for name, file_id in VIPER_FILES.items():
         def fetch(p, file_id=file_id):
