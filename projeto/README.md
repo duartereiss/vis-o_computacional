@@ -106,7 +106,10 @@ bordas, classes ambíguas como *parking*); a mesma regra em todos os datasets.
 | 2 – Experiências | `python src/fase2.py` (= `train.py --exp R, S1–S4, M1–M4` → `evaluate.py`; ~14 h na RTX 2060 SUPER) | ✅ |
 | 2b – Fine-tuning | `python src/fase2b.py` (= subconjuntos 10%/25% → `train.py --exp F100, R10, F10, R25, F25, R40k` → `evaluate.py`; ~8 h) | ✅ |
 | 3 – Análise | `python src/fase3.py` (tabelas em `results/analise/`, figuras em `report/figures/`) | ⏳ a validar |
-| 4 – Sintético → real | `python src/fase4.py <etapa>` (por etapas: `afinar1–3` → `R2`, `G1–G4` → `analise`; `python src/fase4.py` mostra o estado; `tudo` corre todas; ver abaixo) | ⏳ por treinar |
+| 3 – Intervalos de confiança | `python src/bootstrap.py` (bootstrap das imagens de teste das Fases 2/2b; ~15 min, sem treinar) | ✅ |
+| 4 – Sintético → real | `python src/fase4.py <etapa>` (por etapas: `afinar1–3` → `R2`, `G1–G4` → `analise`; `python src/fase4.py` mostra o estado; `tudo` corre todas; ver abaixo) | ✅ |
+| 4 – Análise extra | `python src/fase4_extra.py` (IoU por classe, bootstrap, Grad-CAM, exemplos; ~5 min, sem treinar) | ✅ |
+| Extra – DAFormer | `python src/daformer.py` (self-training simplificado, experiência D1; trabalho futuro) | 🧪 implementado, só testado (1000 iterações) |
 
 ## Fase 4 – sintético → real
 
@@ -172,3 +175,45 @@ continua do último checkpoint ao repetir o mesmo comando. `python src/fase4.py 
 
 **Espaço em disco:** as partes 04–10 do GTA5 são 42,6 GB de zips (~42,6 GB descomprimidas; cada zip é
 apagado depois de descomprimido) e o `gta5_train_full` processado ocupa ~4,6 GB. O FDA na GPU custa ~6% de tempo (na versão numpy das S4/M4 era ~2×).
+Os treinos só leem `data/processed/`; os originais em `data/raw/` só são precisos para voltar a correr
+`prepare_data.py` (e o `fase4.py` só treina G1–G4 com o GTA5 original completo em `data/raw/gta5/`).
+
+### Resultados (23/11/2026)
+
+Tempos reais: 0,21–0,23 s/iteração (~2h20–2h35 por treino final); afinação ~35 min por treino.
+
+**Afinação** (`results/tuning.csv`, mIoU na validação, 10 000 iterações) → `configs/final.yaml`:
+
+| Passo | Valores testados (mIoU) | Escolha |
+|---|---|---|
+| lr (G1) | 3e-5: 41,55 · **6e-5: 44,36** · 1,2e-4: 43,44 | 6e-5 (igual ao base.yaml) |
+| beta do FDA (G3) | 0,01: 53,11 · **0,05: 54,60** · 0,09: 52,84 | 0,05 |
+| filtros (G2) | 0,5 suave: 45,42 · **0,5 forte: 51,66** · 0,8 suave: 48,37 · 0,8 forte: 50,89 | p = 0,5, forte |
+
+**Teste** (`cityscapes_val`, 500 imagens; intervalos de 95% por bootstrap emparelhado das imagens):
+
+| | Treino | mIoU | diferença para G1 [IC 95%] | % da diferença G1→R2 recuperada [IC 95%] |
+|---|---|---|---|---|
+| G1 | GTA5 | 41,3 | — | — |
+| G2 | GTA5 + filtros | 45,3 | +4,0 [3,2; 4,8] | 12 [10; 14] |
+| G3 | GTA5 + FDA | 52,7 | +11,4 [10,5; 12,3] | 35 [32; 37] |
+| G4 | GTA5 + FDA + filtros | **54,9** | +13,6 [12,6; 14,5] | **41** [39; 44] |
+| R2 | Cityscapes (real) | 74,2 | +32,9 | — |
+
+Todas as diferenças são consistentes (nenhum intervalo inclui 0), incluindo G4 − G3 = +2,2 [1,7; 2,7].
+Por classe (`tabela_sint_real_classes.csv`): o G1 prevê 72% da **estrada** como passeio (IoU 11%); o FDA
+leva-a a 75% (G4: 78%), os filtros só a 24%. O carro também ganha muito com o FDA (49 → 74–79).
+Vegetação, terreno e pessoa quase não mudam. O Grad-CAM (`fase4_gradcam.png`) mostra que, para a
+estrada, o G1 usa sobretudo os bordos (passeios, carros), e o G3/R2 o próprio asfalto.
+
+Ficheiros: `results/analise/tabela_sint_real*.csv`, `bootstrap_sint_real_*.csv`; figuras
+`report/figures/fase4_*.png|jpg` (`fase4_metodos.jpg` mostra o que os filtros e o FDA fazem a uma
+imagem do GTA5).
+
+### Extra (trabalho futuro): DAFormer simplificado
+
+`src/daformer.py` (experiência D1) implementa as ideias principais do DAFormer (Hoyer et al., 2022)
+sobre o mesmo SegFormer-B0: professor = média móvel (EMA) do aluno, pseudo-labels nas imagens reais
+**sem labels** (pesados pela confiança), ClassMix e Rare Class Sampling. Sem "feature distance" nem
+augmentations de cor; hiperparâmetros do artigo, sem afinação. Só foi testado com 1000 iterações
+(~0,51 s/iteração, 4,1 GB de GPU; 40 000 iterações ≈ 5h40): não há ainda resultados.
