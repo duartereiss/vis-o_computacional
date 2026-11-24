@@ -1,0 +1,6 @@
+﻿exp,treino,imagens,mIoU,IC95 inf,IC95 sup
+G1,GTA5,500,41.29,40.09,42.42
+G2,GTA5 + filtros,500,45.26,44.1,46.35
+G3,GTA5 + FDA,500,52.69,51.44,53.81
+G4,GTA5 + FDA + filtros,500,54.89,53.62,56.06
+R2,Cityscapes (real),500,74.21,73.09,75.12

@@ -1,0 +1,10 @@
+﻿medida,comparacao,pergunta,valor,IC95 inf,IC95 sup,consistente
+diferenca de mIoU (pontos),G1 - R2,quanto falta ao GTA5 para chegar ao modelo real?,-32.92,-34.01,-31.79,sim
+diferenca de mIoU (pontos),G2 - G1,os filtros ajudam?,3.97,3.2,4.78,sim
+diferenca de mIoU (pontos),G3 - G1,o FDA ajuda?,11.4,10.53,12.26,sim
+diferenca de mIoU (pontos),G4 - G1,FDA + filtros ajudam?,13.6,12.64,14.52,sim
+diferenca de mIoU (pontos),G4 - G3,juntar os filtros ao FDA acrescenta alguma coisa?,2.2,1.74,2.73,sim
+diferenca de mIoU (pontos),G3 - G2,FDA vs filtros,7.43,6.55,8.28,sim
+% recuperada (G1->R2),G2,GTA5 + filtros,12.1,9.78,14.4,sim
+% recuperada (G1->R2),G3,GTA5 + FDA,34.6,32.1,37.11,sim
+% recuperada (G1->R2),G4,GTA5 + FDA + filtros,41.3,38.73,43.87,sim

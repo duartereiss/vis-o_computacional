@@ -1,0 +1,16 @@
+﻿exp,verdade,previsto,% de todos os pixeis,% da classe verdadeira
+G1,estrada,passeio,27.0,71.7
+G1,estrada,carro,4.88,13.0
+G1,estrada,edifício,1.1,2.9
+G2,estrada,passeio,22.04,58.5
+G2,estrada,carro,5.76,15.3
+G2,edifício,vegetação,0.99,4.5
+G3,estrada,passeio,7.07,18.8
+G3,edifício,vegetação,1.02,4.7
+G3,estrada,carro,0.98,2.6
+G4,estrada,passeio,6.42,17.1
+G4,edifício,vegetação,0.92,4.2
+G4,passeio,estrada,0.85,15.6
+R2,estrada,passeio,0.85,2.3
+R2,edifício,sinalização,0.75,3.4
+R2,edifício,vegetação,0.5,2.3
