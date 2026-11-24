@@ -1,0 +1,11 @@
+nome,passo,experiencia,parametro,valor,mIoU,tempo_min
+tune1_lr3e-05,1.0,G1,lr,3e-05,41.55,34.8
+tune1_lr6e-05,1.0,G1,lr,6e-05,44.36,34.8
+tune1_lr0.00012,1.0,G1,lr,0.00012,43.44,34.8
+tune2_fda_beta0.01,2.0,G3,fda_beta,0.01,53.11,36.0
+tune2_fda_beta0.05,2.0,G3,fda_beta,0.05,54.6,36.0
+tune2_fda_beta0.09,2.0,G3,fda_beta,0.09,52.84,36.0
+tune3_photo_p0.5_photo_strengthsuave,3.0,G2,photo_p+photo_strength,0.5 suave,45.42,34.7
+tune3_photo_p0.5_photo_strengthforte,3.0,G2,photo_p+photo_strength,0.5 forte,51.66,34.8
+tune3_photo_p0.8_photo_strengthsuave,3.0,G2,photo_p+photo_strength,0.8 suave,48.37,34.8
+tune3_photo_p0.8_photo_strengthforte,3.0,G2,photo_p+photo_strength,0.8 forte,50.89,34.8

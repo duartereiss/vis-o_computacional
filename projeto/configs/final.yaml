@@ -1,0 +1,6 @@
+# Valores escolhidos por src/tuning.py (validação: cityscapes_valsplit). Usados por R2, G1–G4.
+lr: 6.0e-05
+fda_beta: 0.05
+photo_p: 0.5
+photo_strength: forte
+encoder: mit_b0
