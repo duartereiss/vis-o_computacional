@@ -40,7 +40,7 @@ bootstrap emparelhado das imagens de teste (1000 reamostragens).
 - **Grad-CAM:** para a classe estrada, o G1 olha sobretudo para os bordos (passeios, carros), e o
   G3/R2 olham para o próprio asfalto.
 
-<p align="center"><img src="report/figures/apresentacao/gradcam_estrada.png" width="720" alt="Grad-CAM da classe estrada"></p>
+![Grad-CAM das classes estrada e carro para G1, G3 e R2](report/figures/fase4_gradcam.png)
 
 ## Métodos
 
@@ -63,7 +63,7 @@ bootstrap emparelhado das imagens de teste (1000 reamostragens).
 ├── configs/   # hiperparâmetros (base.yaml) e valores afinados (final.yaml)
 ├── src/       # código: um script por fase
 ├── results/   # métricas (CSV), tabelas de análise, logs
-├── report/    # apresentação, relatório, figuras e os scripts que os geram
+├── report/    # apresentação e relatório (PDF) e figuras dos resultados
 └── docs/      # documentação completa das fases
 ```
 
@@ -93,8 +93,6 @@ O GTA5 é descarregado automaticamente.
 | Treinos finais + avaliação | `python src/fase4.py R2` (e `G1`, `G2`, `G3`, `G4`) | ~2h30 cada |
 | Tabela e gráfico | `python src/fase4.py analise` | ~1 min |
 | Por classe, bootstrap, Grad-CAM | `python src/fase4_extra.py` | ~5 min |
-| Apresentação e relatório | `python report/figuras_apresentacao.py`, `python report/gera_apresentacao.py`, `python report/gera_relatorio.py` | segundos |
-
 `python src/fase4.py tudo` corre todas as etapas seguidas. Um treino interrompido continua do último
 checkpoint ao repetir o mesmo comando. Mais detalhes em [docs/fases.md](docs/fases.md).
 

@@ -23,3 +23,7 @@ __pycache__/
 # Sistema / editor
 .DS_Store
 .vscode/
+
+# Scripts e figuras auxiliares da apresentacao/relatorio (ficam so no PC)
+report/*.py
+report/figures/apresentacao/

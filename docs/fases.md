@@ -66,7 +66,7 @@ modelos com e sem GTA veem exatamente as mesmas imagens reais.
 │   └── processed/  # imagens redimensionadas + máscaras com 12 classes — fora do Git
 ├── checkpoints/    # pesos dos modelos — fora do Git
 ├── results/        # métricas (CSV) e logs
-├── report/         # apresentação, relatório e figuras (+ scripts que os geram)
+├── report/         # apresentação e relatório (PDF) e figuras dos resultados
 └── docs/           # esta documentação
 ```
 
