@@ -27,3 +27,5 @@ __pycache__/
 # Scripts e figuras auxiliares da apresentacao/relatorio (ficam so no PC)
 report/*.py
 report/figures/apresentacao/
+report/apresentacao.*
+report/relatorio.*

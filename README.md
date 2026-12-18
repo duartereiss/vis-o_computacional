@@ -5,7 +5,6 @@ imagens do jogo GTA V** e medimos quanto ele fica atrás de um modelo treinado c
 (Cityscapes). Depois medimos quanto dessa diferença se recupera com **FDA** (Fourier Domain
 Adaptation) e com **filtros fotométricos**, sem usar nenhum label real.
 
-[Apresentação (pptx)](report/apresentacao.pptx) · [Relatório (pdf, 2 páginas)](report/relatorio.pdf) ·
 [Documentação completa das fases](docs/fases.md)
 
 ![Exemplos no Cityscapes val: imagem, verdade e as previsões de G1–G4 e R2](report/figures/fase4_exemplos.jpg)
@@ -63,7 +62,7 @@ bootstrap emparelhado das imagens de teste (1000 reamostragens).
 ├── configs/   # hiperparâmetros (base.yaml) e valores afinados (final.yaml)
 ├── src/       # código: um script por fase
 ├── results/   # métricas (CSV), tabelas de análise, logs
-├── report/    # apresentação e relatório (PDF) e figuras dos resultados
+├── report/    # figuras dos resultados
 └── docs/      # documentação completa das fases
 ```
 
