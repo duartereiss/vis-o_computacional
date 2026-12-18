@@ -1,6 +1,7 @@
-# Segmentação semântica de cenas de estrada em condições adversas usando dados sintéticos do GTA V
+# Detalhes das fases e experiências
 
-Projeto da UC de Visão Computacional.
+Documentação completa do projeto (a página inicial é o [README](../README.md)). Todos os comandos
+correm a partir da raiz do repositório.
 
 > **Foco atual: [Fase 4 – sintético → real](#fase-4--sintético--real).** As secções seguintes (mau tempo,
 > ACDC, VIPER, experiências R, S1–S4, M1–M4 e Fase 2b) são **trabalho exploratório anterior**: mantêm-se
@@ -57,22 +58,23 @@ modelos com e sem GTA veem exatamente as mesmas imagens reais.
 ## Estrutura
 
 ```
-projeto/
-├── configs/        # configuração comum das experiências
+.
+├── configs/        # configuração comum das experiências (base.yaml, final.yaml)
 ├── src/            # código (um script por fase)
 ├── data/
 │   ├── raw/        # datasets originais (descarregados) — fora do Git
 │   └── processed/  # imagens redimensionadas + máscaras com 12 classes — fora do Git
-├── notebooks/      # exploração e visualização
-├── results/        # métricas (CSV), logs; checkpoints fora do Git
-└── report/         # relatório e figuras
+├── checkpoints/    # pesos dos modelos — fora do Git
+├── results/        # métricas (CSV) e logs
+├── report/         # apresentação, relatório e figuras (+ scripts que os geram)
+└── docs/           # esta documentação
 ```
 
 Máscaras: valores 0–11 (classes da tabela acima) e `255` = ignore.
 
 ## Instalação (PC com RTX 2060 Super, Windows)
 
-No **Anaconda Prompt**, na pasta `projeto/`:
+No **Anaconda Prompt**, na raiz do repositório:
 
 ```bash
 conda create -n visao_computacional python=3.11 -y

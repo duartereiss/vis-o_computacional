@@ -9,11 +9,11 @@ checkpoints/
 # Registos de consola (barras de progresso); os CSV em results/logs/ ficam no Git
 *_console*.log
 *_console*.err
-projeto/results/logs/fase4_extra.log
-projeto/results/logs/fase4_extra.err
-projeto/results/auto_run.log
-projeto/results/logs/auto_run.log
-projeto/results/download*.log
+results/logs/fase4_extra.log
+results/logs/fase4_extra.err
+results/auto_run.log
+results/logs/auto_run.log
+results/download*.log
 
 # Python
 __pycache__/
