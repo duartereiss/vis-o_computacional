@@ -5,8 +5,8 @@ imagens do jogo GTA V** e medimos quanto ele fica atrás de um modelo treinado c
 (Cityscapes). Depois medimos quanto dessa diferença se recupera com **FDA** (Fourier Domain
 Adaptation) e com **filtros fotométricos**, sem usar nenhum label real.
 
-📊 [Apresentação (pptx)](report/apresentacao.pptx) · 📄 [Relatório (pdf, 2 páginas)](report/relatorio.pdf) ·
-📚 [Documentação completa das fases](docs/fases.md)
+[Apresentação (pptx)](report/apresentacao.pptx) · [Relatório (pdf, 2 páginas)](report/relatorio.pdf) ·
+[Documentação completa das fases](docs/fases.md)
 
 ![Exemplos no Cityscapes val: imagem, verdade e as previsões de G1–G4 e R2](report/figures/fase4_exemplos.jpg)
 
@@ -88,7 +88,6 @@ O GTA5 é descarregado automaticamente.
 |---|---|---|
 | Verificar o ambiente | `python src/check_env.py` | — |
 | Dados (GTA5 completo + splits) | `python src/download_data.py` e `python src/prepare_data.py gta5_train_full` | depende da ligação |
-| Estado da Fase 4 / próxima etapa | `python src/fase4.py` | — |
 | Afinação na validação | `python src/fase4.py afinar1` (e `afinar2`, `afinar3`) | ~6 h no total |
 | Treinos finais + avaliação | `python src/fase4.py R2` (e `G1`, `G2`, `G3`, `G4`) | ~2h30 cada |
 | Tabela e gráfico | `python src/fase4.py analise` | ~1 min |

@@ -3,7 +3,7 @@
 Documentação completa do projeto (a página inicial é o [README](../README.md)). Todos os comandos
 correm a partir da raiz do repositório.
 
-> **Foco atual: [Fase 4 – sintético → real](#fase-4--sintético--real).** As secções seguintes (mau tempo,
+> **Foco do projeto: [Fase 4 – sintético → real](#fase-4--sintético--real).** As secções seguintes (mau tempo,
 > ACDC, VIPER, experiências R, S1–S4, M1–M4 e Fase 2b) são **trabalho exploratório anterior**: mantêm-se
 > (código e resultados reproduzíveis), mas a pergunta principal passou a ser a da Fase 4.
 
@@ -101,17 +101,17 @@ bordas, classes ambíguas como *parking*); a mesma regra em todos os datasets.
 
 ## Comandos por fase
 
-| Fase | Comando | Estado |
-|---|---|---|
-| 0 – Ambiente | `python src/check_env.py` | ✅ |
-| 1 – Datasets | `python src/fase1.py` (= `download_data.py` → `prepare_data.py` → `show_samples.py`) | ✅ |
-| 2 – Experiências | `python src/fase2.py` (= `train.py --exp R, S1–S4, M1–M4` → `evaluate.py`; ~14 h na RTX 2060 SUPER) | ✅ |
-| 2b – Fine-tuning | `python src/fase2b.py` (= subconjuntos 10%/25% → `train.py --exp F100, R10, F10, R25, F25, R40k` → `evaluate.py`; ~8 h) | ✅ |
-| 3 – Análise | `python src/fase3.py` (tabelas em `results/analise/`, figuras em `report/figures/`) | ⏳ a validar |
-| 3 – Intervalos de confiança | `python src/bootstrap.py` (bootstrap das imagens de teste das Fases 2/2b; ~15 min, sem treinar) | ✅ |
-| 4 – Sintético → real | `python src/fase4.py <etapa>` (por etapas: `afinar1–3` → `R2`, `G1–G4` → `analise`; `python src/fase4.py` mostra o estado; `tudo` corre todas; ver abaixo) | ✅ |
-| 4 – Análise extra | `python src/fase4_extra.py` (IoU por classe, bootstrap, Grad-CAM, exemplos; ~5 min, sem treinar) | ✅ |
-| Extra – DAFormer | `python src/daformer.py` (self-training simplificado, experiência D1; trabalho futuro) | 🧪 implementado, só testado (1000 iterações) |
+| Fase | Comando |
+|---|---|
+| 0 – Ambiente | `python src/check_env.py` |
+| 1 – Datasets | `python src/fase1.py` (= `download_data.py` → `prepare_data.py` → `show_samples.py`) |
+| 2 – Experiências | `python src/fase2.py` (= `train.py --exp R, S1–S4, M1–M4` → `evaluate.py`; ~14 h na RTX 2060 SUPER) |
+| 2b – Fine-tuning | `python src/fase2b.py` (= subconjuntos 10%/25% → `train.py --exp F100, R10, F10, R25, F25, R40k` → `evaluate.py`; ~8 h) |
+| 3 – Análise | `python src/fase3.py` (tabelas em `results/analise/`, figuras em `report/figures/`) |
+| 3 – Intervalos de confiança | `python src/bootstrap.py` (bootstrap das imagens de teste das Fases 2/2b; ~15 min, sem treinar) |
+| 4 – Sintético → real | `python src/fase4.py <etapa>` (por etapas: `afinar1–3` → `R2`, `G1–G4` → `analise`; `tudo` corre todas; ver abaixo) |
+| 4 – Análise extra | `python src/fase4_extra.py` (IoU por classe, bootstrap, Grad-CAM, exemplos; ~5 min, sem treinar) |
+| Extra – DAFormer | `python src/daformer.py` (self-training simplificado, experiência D1; trabalho futuro, só testado com 1000 iterações) |
 
 ## Fase 4 – sintético → real
 
@@ -165,7 +165,6 @@ Afinação: 10 treinos de 10 000 iterações (~45 min cada) ≈ 7–8 h. Treino 
 
 | Etapa | Comando | Tempo |
 |---|---|---|
-| Estado / próxima etapa | `python src/fase4.py` | — |
 | Afinação: lr (G1) | `python src/fase4.py afinar1` | ~2 h |
 | Afinação: beta do FDA (G3) | `python src/fase4.py afinar2` | ~2h15 |
 | Afinação: filtros (G2) → `configs/final.yaml` | `python src/fase4.py afinar3` | ~3 h |
