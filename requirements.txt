@@ -23,3 +23,7 @@ gdown==6.5.1
 
 # Notebooks
 ipykernel==7.4.0
+
+# Apresentação e relatório (só para os scripts em report/)
+python-pptx==1.0.2
+reportlab==5.1.0
